@@ -6,14 +6,14 @@ import biblioteca.simple.modelo.Usuario;
 // los objetos que pueden ser prestados (como libros, películas, etc.)
 public interface Prestable {
 
-    // Método para prestar el objeto a un usuario.
+    // Metodo para prestar el objeto a un usuario.
     // Cada clase que implemente esta interfaz decidirá cómo gestionarlo internamente.
     void prestar(Usuario u);
 
-    // Método para devolver el objeto prestado.
+    // Metodo para devolver el objeto prestado.
     //void debe dejar el objeto como "no prestado".
     void devolver();
 
-    // Método que indica si el objeto está actualmente prestado o no.
+    // Metodo que indica si el objeto está actualmente prestado o no.
     boolean estaPrestado();
 }

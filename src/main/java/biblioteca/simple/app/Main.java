@@ -4,11 +4,12 @@ import biblioteca.simple.contratos.Prestable;
 import biblioteca.simple.modelo.*;
 import biblioteca.simple.servicios.Catalogo;
 
-import java.sql.SQLOutput;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 import java.util.stream.Collectors;
+import biblioteca.simple.servicios.Usuarios;
+
 
 public class Main {
 
@@ -31,6 +32,9 @@ public class Main {
         catalogo.alta(new Libro(2, "El nombre del viento", "2007", Formato.FISICO, "9788401352836", "Patrick Rothfuss"));
         catalogo.alta(new Pelicula(3, "El Padrino", "1972", Formato.FISICO, "rancis Ford Coppola", 175));
         catalogo.alta(new Pelicula(4, "Parásitos", "2019", Formato.FISICO, "Bong Joon-ho", 132));
+        catalogo.alta(new Videojuego(5, "Hollow Knight", "2017", Formato.DIGITAL, "Team Cherry", Generos.PLATAFORMAS, 7, Plataforma.PC, 8.5));
+        catalogo.alta(new Videojuego(6, "Mario Kart 8", "2014", Formato.FISICO, "Nintendo", Generos.CARRERAS, 3, Plataforma.SWITCH, 6.0));
+
 
         usuarios.add(new Usuario(1, "Juan"));
         usuarios.add(new Usuario(2, "María"));
@@ -49,6 +53,9 @@ public class Main {
             System.out.println("3. Buscar por año");
             System.out.println("4. Prestar Producto");
             System.out.println("5. Devolver Producto");
+            System.out.println("6. Alta nuevo usuario");
+            System.out.println("7. Exportar listado usuarios");
+            System.out.println("8. Importar listado usuarios");
             System.out.println("0. Salir");
             while(!sc.hasNextInt()) sc.next();
             op = sc.nextInt();
@@ -61,6 +68,9 @@ public class Main {
                 case 3 -> buscarPorAnio();
                 case 4 -> prestar();
                 case 5 -> devolver();
+                case 6 -> crearUsuario();
+                case 7 -> exportarUsuarios();
+                case 8 -> importarUsuarios();
                 case 0 -> System.out.println("Sayonara!");
                 default -> System.out.println("Opción no válida");
             }
@@ -116,58 +126,68 @@ public class Main {
 
     private static void prestar(){
 
-        // 1)mostrar productos disponibles
-
+        // 1) Mostrar productos disponibles (solo los que implementan Prestable y no están prestados)
         List<Producto> disponibles = catalogo.listar().stream()
                 .filter(p -> p instanceof Prestable pN && !pN.estaPrestado())
                 .collect(Collectors.toList());
 
-        if ( disponibles.isEmpty() ) {
-            System.out.println("No hay productos para prestar");
+        if (disponibles.isEmpty()) {
+            System.out.println("No hay productos prestados");
             return;
         }
 
         System.out.println("-- PRODUCTOS DISPONIBLES --");
-        disponibles.forEach( p -> System.out.println("- ID: " + p.getId() + " | " + p));
+        disponibles.forEach(p ->
+                System.out.println("- ID: " + p.getId() + " | " + p)
+        );
 
+        // 2) Seleccionar ID del producto
         System.out.println("Escribe el id del producto: ");
+        while (!sc.hasNextInt()) sc.next(); // limpieza
         int id = sc.nextInt();
         sc.nextLine();
 
         Producto pEncontrado = disponibles.stream()
-                .filter(p -> {
-                    try {
-                        return p.getId() == id;
-                    } catch (NumberFormatException e) {
-                        return false;
-                    }
-                })
-
+                .filter(p -> p.getId() == id)
                 .findFirst()
                 .orElse(null);
 
-                 if (pEncontrado == null){
-                     System.out.println("El id no existe");
-                     return;
-                 }
+        if (pEncontrado == null) {
+            System.out.println("El id no existe");
+            return;
+        }
 
+        // 3) Mostrar usuarios
+        listarUsuarios();
 
-                 listarUsuarios();
+        System.out.println("Ingresa código de usuario:");
+        while (!sc.hasNextInt()) sc.next();
+        int codigoUsuario = sc.nextInt();
+        sc.nextLine();
 
-                 System.out.println("Ingresa código de usurio");
+        Usuario u1 = getUsuarioPorCodigo(codigoUsuario);
 
-                 int cUsuario = sc.nextInt();
-                 sc.nextLine();
-                 Usuario u1 = getUsuarioPorCodigo(cUsuario);
+        // 4) Si no existe → permitir crearlo en el momento
+        if (u1 == null) {
+            System.out.println("Usuario no encontrado.");
+            System.out.println("¿Deseas crearlo ahora? (s/n)");
+            String resp = sc.nextLine();
 
-                 if (u1 == null){
-                     System.out.println("Usuari ono encontrado");
-                 }
+            if (resp.equalsIgnoreCase("s")) {
+                u1 = crearUsuario();
+            } else {
+                System.out.println("Operación cancelada");
+                return;
+            }
+        }
 
-                 Prestable pPrestable = (Prestable) pEncontrado;
-                 pPrestable.prestar(u1);
+        // 5) Realizar el préstamo
+        Prestable pPrestable = (Prestable) pEncontrado;
+        pPrestable.prestar(u1);
 
+        System.out.println("Producto prestado correctamente a " + u1.getNombre());
     }
+
 
 
     public static void devolver(){
@@ -178,7 +198,7 @@ public class Main {
                 .collect(Collectors.toList());
 
         if ( pPrestados.isEmpty() ) {
-            System.out.println("No hay productos para prestar");
+            System.out.println("No hay productos prestados");
             return;
         }
 
@@ -211,6 +231,47 @@ public class Main {
         System.out.println("Devuelto correctamente");
 
     }
+
+    private static Usuario crearUsuario() {
+        System.out.println("¿Cuál es el nombre del nuevo usuario?");
+        String nombre = sc.nextLine();
+
+        int nuevoId;
+        if (usuarios.isEmpty()) {
+            nuevoId = 1;
+        } else {
+            Usuario ultimo = usuarios.get(usuarios.size() - 1);
+            nuevoId = ultimo.getId() + 1;
+        }
+
+        Usuario nuevoUsuario = new Usuario(nuevoId, nombre);
+        usuarios.add(nuevoUsuario);
+
+        System.out.println("Usuario '" + nombre + "' Se ha añadido correctamente con el ID " + nuevoId);
+
+        return nuevoUsuario;
+    }
+
+    private static void exportarUsuarios() {
+        try {
+            Usuarios.exportar(usuarios);
+            System.out.println("Usuarios exportados correctamente.");
+        } catch (Exception e) {
+            System.out.println("Error al exportar usuarios: " + e.getMessage());
+        }
+    }
+
+    private static void importarUsuarios() {
+        try {
+            List<Usuario> cargados = Usuarios.importar();
+            usuarios.clear();
+            usuarios.addAll(cargados);
+            System.out.println("Usuarios cargados con éxito");
+        } catch (Exception e) {
+            System.out.println("Error al importar: " + e.getMessage());
+        }
+    }
+
 
 
 

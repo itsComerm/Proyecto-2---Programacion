@@ -17,7 +17,7 @@ public class Catalogo {
     private final List<Producto> productos = new ArrayList<>();
 
 
-    // --- MÉTODO alta() ---
+    // --- METODO alta() ---
     // Añade un producto al catálogo.
     // Parámetro: 'p' es un objeto de tipo Producto (o una subclase como Libro o Pelicula).
     public void alta(Producto p) {
@@ -25,7 +25,7 @@ public class Catalogo {
     }
 
 
-    // --- MÉTODO listar() ---
+    // --- METODO listar() ---
     // Devuelve una copia de la lista de productos.
     // Se crea un nuevo ArrayList con los mismos elementos para evitar que se modifique la lista original desde fuera.
     public List<Producto> listar() {
@@ -33,7 +33,7 @@ public class Catalogo {
     }
 
 
-    // --- MÉTODO buscar(String titulo) ---
+    // --- METODO buscar(String titulo) ---
     // Busca productos cuyo título contenga el texto indicado (ignorando mayúsculas/minúsculas).
     // Parámetro: 'titulo' es el texto a buscar.
     // Devuelve: una lista de productos que coinciden parcialmente con el título.
@@ -49,7 +49,7 @@ public class Catalogo {
     }
 
 
-    // --- MÉTODO buscar(int anho) ---
+    // --- METODO buscar(int anho) ---
     // Busca productos cuyo año de publicación coincida exactamente con el año indicado.
     // Convierte el año del producto (String) a entero para compararlo.
     public List<Producto> buscar(int anho) {

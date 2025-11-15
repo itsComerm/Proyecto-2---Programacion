@@ -1,0 +1,3 @@
+package biblioteca.simple.modelo;
+
+public enum Generos {ACCION, AVENTURA, ROL, SHOOTER, ESTRATEGIA, SIMULACION, DEPORTES, CARRERAS, PLATAFORMAS, SURVIVAL}
